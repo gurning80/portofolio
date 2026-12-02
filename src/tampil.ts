@@ -47,7 +47,7 @@ ${robot}
 <title>${e(r.judul)}</title>
 <link rel="stylesheet" href="/gaya.css">
 </head>
-<body>
+<body data-simpan-gagal="${e(NASKAH.simpanGagal)}">
 <a class="skip" href="#isi">Loncat ke isi</a>
 <header class="site-header"><a class="brand" href="/">Portofolio</a>${nav(r.halaman, r.masuk)}${aksiHeader(r.masuk, r.csrf)}</header>
 ${r.sub ? subnav(r.sub) : ''}

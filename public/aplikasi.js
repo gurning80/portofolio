@@ -1,15 +1,20 @@
 (function () {
-  var kalimat = 'Tidak tersimpan. Periksa koneksi lalu coba lagi.';
+  function kalimatGagal() {
+    var tubuh = document.body;
+    return tubuh ? tubuh.getAttribute('data-simpan-gagal') || '' : '';
+  }
 
   function tampilJaringan(form) {
     var kotak = form.querySelector('[data-jaringan]');
     if (!kotak) {
+      var baris = document.createElement('p');
+      baris.textContent = kalimatGagal();
       kotak = document.createElement('div');
       kotak.className = 'alert alert-net';
       kotak.setAttribute('role', 'alert');
       kotak.setAttribute('tabindex', '-1');
       kotak.setAttribute('data-jaringan', '');
-      kotak.innerHTML = '<p>' + kalimat + '</p>';
+      kotak.appendChild(baris);
       form.prepend(kotak);
     }
     kotak.focus();
