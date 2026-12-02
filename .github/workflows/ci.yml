@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  cek:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Pasang dependensi
+        run: npm ci
+      - name: Typecheck, uji, dan build
+        run: |
+          set -euo pipefail
+          npm run typecheck
+          npm test
+          npm run build
+          if node -e "const s=require('./package.json').scripts||{}; if(!s.lint) process.exit(1)"; then
+            npm run lint
+          else
+            echo "lint tidak ada di package.json, dilewati"
+          fi
+      - name: Validasi Compose
+        run: |
+          set -euo pipefail
+          HOST=0.0.0.0 PORT=4173 DATA_DIR=/app/data docker compose config --quiet
+      - name: Guardrail Compose
+        run: |
+          set -euo pipefail
+          file=docker-compose.yml
+          gagal=0
+          if grep -nE '^[[:space:]]*ports:' "$file"; then echo "ports ditolak"; gagal=1; fi
+          if grep -nE '^[[:space:]]*container_name:' "$file"; then echo "container_name ditolak"; gagal=1; fi
+          if grep -nE 'privileged:[[:space:]]*true' "$file"; then echo "privileged ditolak"; gagal=1; fi
+          if grep -nE 'network_mode:[[:space:]]*host' "$file"; then echo "network_mode host ditolak"; gagal=1; fi
+          if grep -n 'docker.sock' "$file"; then echo "docker.sock ditolak"; gagal=1; fi
+          if grep -n 'COOKIE_DOMAIN' "$file" .env.example Dockerfile; then echo "COOKIE_DOMAIN ditolak"; gagal=1; fi
+          exit "$gagal"

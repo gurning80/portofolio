@@ -1,0 +1,38 @@
+name: zimmy-gurning
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      HOST: ${HOST:-0.0.0.0}
+      PORT: ${PORT:-4173}
+      DATA_DIR: ${DATA_DIR:-/app/data}
+    volumes:
+      - data:/app/data
+    networks:
+      - default
+      - traefik
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik
+      - traefik.http.routers.zimmy-gurning-web.rule=Host(`web-zimmy-gurning.kece.in`)
+      - traefik.http.routers.zimmy-gurning-web.entrypoints=websecure
+      - traefik.http.routers.zimmy-gurning-web.tls.certresolver=letsencrypt
+      - traefik.http.services.zimmy-gurning-web.loadbalancer.server.port=4173
+      - traefik.http.routers.zimmy-gurning-cms.rule=Host(`cms-zimmy-gurning.kece.in`)
+      - traefik.http.routers.zimmy-gurning-cms.entrypoints=websecure
+      - traefik.http.routers.zimmy-gurning-cms.tls.certresolver=letsencrypt
+      - traefik.http.services.zimmy-gurning-cms.loadbalancer.server.port=4173
+      - traefik.http.routers.zimmy-gurning-api.rule=Host(`api-zimmy-gurning.kece.in`)
+      - traefik.http.routers.zimmy-gurning-api.entrypoints=websecure
+      - traefik.http.routers.zimmy-gurning-api.tls.certresolver=letsencrypt
+      - traefik.http.services.zimmy-gurning-api.loadbalancer.server.port=4173
+
+networks:
+  default:
+  traefik:
+    external: true
+
+volumes:
+  data:
